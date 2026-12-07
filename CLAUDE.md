@@ -8,7 +8,3 @@
 # الهوية البصرية
 
 - اتبع `BRAND.md` في مستودع `nashwanadil/releases`.
-
-# الهوية البصرية
-
-- اتبع `BRAND.md` في مستودع `nashwanadil/releases`.
