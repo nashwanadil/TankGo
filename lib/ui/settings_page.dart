@@ -7,6 +7,7 @@ import 'country_sheet.dart';
 import 'home.dart' show fuelName, fuelOrder;
 import 'brand.dart';
 import 'lang_flag.dart';
+import 'legal_links.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.settings});
@@ -93,7 +94,13 @@ class SettingsPage extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 24),
-              Text('Data: EU Weekly Oil Bulletin (European Commission), CBS Netherlands (CC BY 4.0), U.S. EIA.', style: Theme.of(context).textTheme.bodySmall),
+              Text(
+                'Data: EU Weekly Oil Bulletin (European Commission), CBS Netherlands (CC BY 4.0), U.S. EIA. '
+                'Stations: prix-carburants.gouv.fr (Licence Ouverte), Ministerio para la Transición Ecológica, MIMIT Osservaprezzi (IODL 2.0).',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 8),
+              const LegalLinks(),
             ],
           ),
         );

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../premium.dart';
 import '../strings.dart';
 import 'brand.dart';
+import 'legal_links.dart';
 
 Future<void> showPaywall(BuildContext context, Premium premium) =>
     showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, builder: (_) => _Paywall(premium));
@@ -112,6 +113,7 @@ class _Paywall extends StatelessWidget {
                       style: t.textTheme.bodySmall?.copyWith(color: cream.withValues(alpha: 0.7)),
                       textAlign: TextAlign.center,
                     ),
+                    LegalLinks(color: cream.withValues(alpha: 0.85)),
                   ] else ...[
                     const SizedBox(height: 16),
                     FilledButton(
