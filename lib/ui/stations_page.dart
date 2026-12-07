@@ -13,7 +13,7 @@ import 'home.dart' show fuelColor, fuelName;
 typedef UrlOpener = Future<bool> Function(Uri url);
 
 /// Complaints office for wrong station prices (required by the MTS-K licence).
-const complaintsEmail = 'tankgo@nashwanadil.com';
+const complaintsEmail = 'tankgo@yarnazlabs.app';
 
 Future<bool> _openExternal(Uri u) => launchUrl(u, mode: LaunchMode.externalApplication);
 
