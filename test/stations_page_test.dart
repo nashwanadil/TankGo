@@ -133,9 +133,9 @@ void main() {
     await t.pumpWidget(_app(StationsPage(api: Api(_client(log)), settings: await _settings(), location: FakeLoc([const LocResult(LocStatus.ok, 52.52, 13.40)]))));
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('stNotCovered')), findsOneWidget);
-    expect(find.text('Tankstellenpreise gibt es nur in Frankreich und Spanien.'), findsOneWidget);
+    expect(find.text('Tankstellenpreise gibt es nur in Frankreich, Spanien und Italien.'), findsOneWidget);
     expect(find.byKey(const ValueKey('stStamp')), findsOneWidget);
-    expect(find.text('Nur in Frankreich & Spanien'), findsOneWidget);
+    expect(find.text('Nur in Frankreich, Spanien & Italien'), findsOneWidget);
     expect(log, isEmpty);
   });
 

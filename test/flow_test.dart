@@ -13,7 +13,7 @@ import 'package:fuelprices/settings.dart';
 // Dates are relative to today: the app marks data older than 14 days as stale (no calendar icon).
 final _today = DateTime.now().copyWith(hour: 0, minute: 0, second: 0, millisecond: 0, microsecond: 0);
 String _iso(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-final _hist0 = _today.subtract(const Duration(days: 47)); // first of 30 history days; the last is 18 days before "latest"
+final _hist0 = _today.subtract(const Duration(days: 58)); // 30 history days, the last 29 days before "latest" (outside the 28-day estimate window)
 final _picked = _hist0.add(const Duration(days: 14)); // price 2.140, more than 30 days before "latest"
 
 /// Opens the previous month in the calendar when the picked day is not in the month it opens on.
