@@ -18,7 +18,7 @@ class _Paywall extends StatelessWidget {
       builder: (context, _) {
         final t = Theme.of(context);
         final active = premium.isPremium;
-        final plans = [(idYear, 'planYear', 'planYearSub', true), (idLife, 'planLife', 'planLifeSub', false), (idTrip, 'planTrip', 'planTripSub', false)];
+        final plans = [(idYear, 'planYear', 'planYearSub', true), (idMonth, 'planMonth', 'planMonthSub', false), (idLife, 'planLife', 'planLifeSub', false), (idTrip, 'planTrip', 'planTripSub', false)];
         return Container(
           decoration: BoxDecoration(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),

@@ -5,9 +5,10 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const idTrip = 'tankgo_trip_1m';
+const idMonth = 'tankgo_monthly';
 const idYear = 'tankgo_yearly';
 const idLife = 'tankgo_lifetime';
-const productIds = {idTrip, idYear, idLife};
+const productIds = {idTrip, idMonth, idYear, idLife};
 
 /// Free users see this many days of history; Premium sees everything.
 const freeDays = 30;
@@ -18,7 +19,8 @@ const premiumDebug = bool.fromEnvironment('PREMIUM_DEBUG');
 /// Entitlement length per product; null = forever.
 Duration? entitlementFor(String id) => switch (id) {
   idTrip => const Duration(days: 31),
-  idYear => const Duration(days: 366),
+  idMonth => const Duration(days: 32),
+  idYear => const Duration(days: 367),
   _ => null,
 };
 
@@ -120,8 +122,10 @@ class Premium extends ChangeNotifier {
       switch (d.status) {
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
+          // Auto-renewing subs: Play only reports active ones, so count from now; one-time/prepaid from purchase date.
           final ms = int.tryParse(d.transactionDate ?? '');
-          await grant(d.productID, ms == null ? _now() : DateTime.fromMillisecondsSinceEpoch(ms));
+          final renewing = d.productID == idMonth || d.productID == idYear;
+          await grant(d.productID, renewing || ms == null ? _now() : DateTime.fromMillisecondsSinceEpoch(ms));
           busy = false;
         case PurchaseStatus.error:
           _fail(d.error?.message ?? 'error');
