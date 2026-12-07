@@ -113,7 +113,7 @@ class _StationsPageState extends State<StationsPage> {
     );
   }
 
-  /// Stamp that states, on every state of this page, where the feature works (France and Spain only).
+  /// Stamp that states, on every state of this page, where the feature works (France, Spain and Italy).
   Widget _stamp(BuildContext c) {
     final col = Theme.of(c).brightness == Brightness.dark ? gold : brand;
     return Padding(

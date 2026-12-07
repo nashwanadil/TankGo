@@ -15,6 +15,12 @@ const idYear = 'tankgo_yearly';
 const idLife = 'tankgo_lifetime';
 const productIds = {idTrip, idMonth, idYear, idLife};
 
+/// Auto-renewing subscriptions: Play reports them only while active, and the purchase carries no expiry.
+const renewingIds = {idMonth, idYear};
+
+/// How long an active subscription stays unlocked without a fresh confirmation from Play (offline use).
+const renewGrace = Duration(days: 7);
+
 /// Free users see this many days of history; Premium sees everything.
 const freeDays = 30;
 
@@ -60,7 +66,16 @@ class Premium extends ChangeNotifier {
 
   bool get isPremium => lifetime || remoteFree || (until?.isAfter(_now()) ?? false);
 
-  Future<void> grant(String id, DateTime when) async {
+  /// [renewing]: a still-active subscription seen now; it unlocks for [renewGrace] from now, so a cancelled
+  /// subscription ends at most a week after Play stops reporting it (never a whole extra period).
+  Future<void> grant(String id, DateTime when, {bool renewing = false}) async {
+    if (renewing) {
+      final end = _now().add(renewGrace);
+      final cur = until;
+      if (cur == null || end.isAfter(cur)) await _p.setInt('p_until', end.millisecondsSinceEpoch);
+      notifyListeners();
+      return;
+    }
     final d = entitlementFor(id);
     if (d == null) {
       await _p.setBool('p_life', true);
@@ -137,10 +152,8 @@ class Premium extends ChangeNotifier {
       switch (d.status) {
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
-          // Auto-renewing subs: Play only reports active ones, so count from now; one-time/prepaid from purchase date.
           final ms = int.tryParse(d.transactionDate ?? '');
-          final renewing = d.productID == idMonth || d.productID == idYear;
-          await grant(d.productID, renewing || ms == null ? _now() : DateTime.fromMillisecondsSinceEpoch(ms));
+          await grant(d.productID, ms == null ? _now() : DateTime.fromMillisecondsSinceEpoch(ms), renewing: renewingIds.contains(d.productID));
           busy = false;
         case PurchaseStatus.error:
           _fail(d.error?.message ?? 'error');
