@@ -10,10 +10,26 @@ import 'package:fuelprices/data.dart';
 import 'package:fuelprices/premium.dart';
 import 'package:fuelprices/settings.dart';
 
+// Dates are relative to today: the app marks data older than 14 days as stale (no calendar icon).
+final _today = DateTime.now().copyWith(hour: 0, minute: 0, second: 0, millisecond: 0, microsecond: 0);
+String _iso(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+final _hist0 = _today.subtract(const Duration(days: 47)); // first of 30 history days; the last is 18 days before "latest"
+final _picked = _hist0.add(const Duration(days: 14)); // price 2.140, more than 30 days before "latest"
+
+/// Opens the previous month in the calendar when the picked day is not in the month it opens on.
+Future<void> _pickDay(WidgetTester t) async {
+  if (_picked.month != _hist0.add(const Duration(days: 29)).month) {
+    await t.tap(find.byTooltip('Previous month'));
+    await t.pumpAndSettle();
+  }
+  await t.tap(find.text('${_picked.day}'));
+  await t.pumpAndSettle();
+}
+
 final _latest = jsonEncode({
   'countries': {
     'NL': {
-      'date': '2026-11-16',
+      'date': _iso(_today),
       'prices': {'e95': 2.151, 'diesel': 2.294, 'lpg': 1.028},
       'prev': {'e95': 2.148, 'diesel': 2.29, 'lpg': 1.011},
       'currency': 'EUR',
@@ -22,7 +38,7 @@ final _latest = jsonEncode({
       'source': 'CBS',
     },
     'US': {
-      'date': '2026-11-16',
+      'date': _iso(_today),
       'prices': {'e95': 3.0, 'diesel': 3.8},
       'prev': null,
       'currency': 'USD',
@@ -36,7 +52,7 @@ final _hist = jsonEncode({
   'currency': 'EUR',
   'unit': 'L',
   'points': {
-    for (var i = 0; i < 30; i++) '2026-10-${(i + 1).toString().padLeft(2, '0')}': {'e95': 2.0 + i / 100},
+    for (var i = 0; i < 30; i++) _iso(_hist0.add(Duration(days: i))): {'e95': 2.0 + i / 100},
   },
 });
 
@@ -84,8 +100,7 @@ void main() {
     await t.tap(find.byIcon(Icons.event));
     await t.pumpAndSettle();
     expect(find.byType(CalendarDatePicker), findsOneWidget);
-    await t.tap(find.text('15'));
-    await t.pumpAndSettle();
+    await _pickDay(t);
     expect(find.textContaining('\$2.140 /gal'), findsOneWidget);
     await t.tap(find.text('Latest'));
     await t.pumpAndSettle();
@@ -126,8 +141,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byIcon(Icons.event));
     await t.pumpAndSettle();
-    await t.tap(find.text('15'));
-    await t.pumpAndSettle();
+    await _pickDay(t);
     expect(find.text('Unlock TankGo Premium'), findsOneWidget);
     expect(find.textContaining('\$2.140 /gal'), findsNothing);
   });
