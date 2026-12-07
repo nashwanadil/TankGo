@@ -2,6 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/billing_client_wrappers.dart';
+import 'package:in_app_purchase_android/in_app_purchase_android.dart';
+// ignore: implementation_imports
+import 'package:in_app_purchase_android/src/billing_client_wrappers/pending_purchases_params_wrapper.dart';
+import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const idTrip = 'tankgo_trip_1m';
@@ -70,6 +75,7 @@ class Premium extends ChangeNotifier {
   Future<void> start() async {
     if (!billing || kIsWeb) return;
     try {
+      if (defaultTargetPlatform == TargetPlatform.android) await _enablePrepaid();
       final iap = InAppPurchase.instance;
       _sub = iap.purchaseStream.listen(_onPurchases, onError: (Object e) => _fail('$e'));
       storeReady = await iap.isAvailable();
@@ -82,6 +88,15 @@ class Premium extends ChangeNotifier {
       _fail('$e');
     }
     notifyListeners();
+  }
+
+  /// Prepaid plans (tankgo_trip_1m) need enablePrepaidPlans, which the plugin only exposes for tests.
+  static Future<void> _enablePrepaid() async {
+    // ignore: invalid_use_of_visible_for_testing_member
+    final m = BillingClientManager();
+    await m.reconnectWithPendingPurchasesParams(const PendingPurchasesParamsWrapper(enablePrepaidPlans: true));
+    // ignore: invalid_use_of_visible_for_testing_member
+    InAppPurchasePlatform.instance = InAppPurchaseAndroidPlatform(manager: m);
   }
 
   ProductDetails? product(String id) {
