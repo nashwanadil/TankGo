@@ -40,5 +40,23 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+      # deploy-pages starts in the same second the upload ends, and sometimes finds no artifact yet.
+      # Wait up to 30 seconds for it to be listed in this run; fail with a clear message otherwise.
+      - name: Wait for the github-pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 6); do
+            n=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length' 2>/dev/null || echo 0)
+            n=${n:-0}
+            if [ "$n" -ge 1 ]; then
+              echo "github-pages artifact is listed for this run (check $i of 6)"
+              exit 0
+            fi
+            echo "github-pages artifact not listed yet (check $i of 6), waiting 5 seconds"
+            sleep 5
+          done
+          echo "::error::github-pages artifact not listed for run ${GITHUB_RUN_ID} after 30 seconds; deploy-pages would find no artifact"
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@v5
