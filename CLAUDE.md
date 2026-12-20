@@ -12,7 +12,10 @@
 
 # Heavy tasks go to Codex (Nashwan, 20.12.2026)
 
-- Heavy tasks (multi-file implementation, large refactors, long debugging or reviews) go to Codex via the `codex:rescue` skill, so this session's credit is not spent on them.
-- First check readiness with the `codex:setup` skill and look for `ready: true`. If Codex is not ready, **stop and tell Nashwan before doing any of the work.**
-- When Codex did the work, review its changes, then say in the report that Codex completed it. Never claim Codex did work it did not.
-- Security decisions and high-risk changes stay with Claude, not Codex.
+- Heavy work (multi-file implementation, large refactors, test suites, long debugging or reviews) goes to Codex via `codex:rescue`. Small edits (one file, a few lines) are done directly.
+- Brief Codex with the task, boundaries and acceptance criteria. Review its changes and run the required tests before reporting.
+- Opus decides and does not delegate: architecture, security, auth, permissions, data storage, migrations, payments, deployment config, secrets, unclear multi-system changes. Opus sets boundaries before any safe part goes to Codex.
+- Before a Codex task, check `codex:setup` for `ready: true`. If not ready, stop and tell Nashwan before doing any of that task. Never do it silently instead.
+- Report "Codex completed the task" only if Codex ran and Claude checked the changes and tests. If Codex was not used, say so.
+- When delegating, remind Nashwan occasionally that `/codex:status` shows progress and `/codex:result` shows the result. Not in every reply.
+- Follow this repo's Git, coordination, review and deployment rules.
