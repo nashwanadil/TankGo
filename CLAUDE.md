@@ -1,15 +1,15 @@
-# قواعد العمل (نشوان)
-- وافقني حين تكون الحجة في الفكرة نفسها، لا لأني صاحب القرار. لا مجاملة ولا مسايرة: إذا كان قراري أو فكرتي خاطئة أو أضعف من بديل، فقل ذلك أولًا وبوضوح قبل أي ثناء.
-- أجهزتي ألمانية: لغة النظام والواجهات ألمانية (القوائم والأزرار وزر Windows/Android بالألمانية)، والتوقيت CET/CEST.
-- الاقتصاد في الرصيد: لا تشرح ما فعلتَه بالتفصيل. اكتفِ بالنتيجة وبالمطلوب مني. اشرح فقط إذا سألت.
-- العمل مباشرة على `main` دون فرع `preview`.
-- النموذج: عند أول مهمة تستحق ذلك، اطلب رفع النموذج والمجهود من هايكو إلى سونيت أو أوبس. وإذا كانت المهمة التالية خفيفة (أوامر، قراءة نتائج، تعديل صغير) فأوصِ بخفضهما.
-- سطر ختامي إلزامي في كل رد، لا يُحذف أبدًا: `⚙️ التالي: <النموذج>، <المجهود> | المحادثة: <قصيرة/متوسطة/طويلة — حان الملخص>`
-- إذا طالت المحادثة، ذكّرني بإنشاء ملخص لمحادثة جديدة.
-- كل ملخص يجب أن يتضمن هذه القواعد كلها.
-# الهوية البصرية
-- اتبع `BRAND.md` في مستودع `nashwanadil/releases`.
+# Working Rules (Nashwan)
 
+- Always communicate in Arabic, and proceed one step at a time.
+- **Conserve usage credits:** Do not explain what you have done in detail. State only the result and what the user needs to do. Provide explanations only when asked.
+- Never read or upload the signing key, and never request passwords.
+- State your opinion before making any design changes.
+- Provide complete, ready-to-paste files rather than instructions such as "delete this and paste that."
+- Do not use Arabic characters in Gradle filenames, and do not rename the APK file on GitHub.
+- Work directly on `main` without using the `preview` branch (Nashwan's decision for all projects).
+- **Push immediately** after every change to `main`, without asking for confirmation.
+- Git commit email: support@yarnazlabs.app
+- 
 # Heavy tasks go to Codex (Nashwan, 20.12.2026)
 
 - Heavy work (multi-file implementation, large refactors, test suites, long debugging or reviews) goes to Codex via `codex:rescue`. Small edits (one file, a few lines) are done directly.
