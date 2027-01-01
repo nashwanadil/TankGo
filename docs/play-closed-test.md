@@ -3,9 +3,9 @@
 ابدأ من «الخطوة الحالية»، خطوة واحدة في كل رد. أسماء قوائم Play Console بالألمانية تقريبية، وشروط Google تتغير: تحقّق منها في الواجهة.
 
 ## الخطوة الحالية
-الإصدار `4 (1.0.0)` منشور في **Interner Test** منذ 01.01.2027 23:46. المنتجات الثلاثة مفعّلة. الآن: إضافة حساب نشوان في Lizenztests وفي مختبري Interner Test.
+الإصدار `4 (1.0.0)` منشور في **Interner Test** منذ 01.01.2027 23:46. المنتجات الثلاثة مفعّلة، وحساب نشوان مضاف في Lizenztests وInterner Test (هو المختبر الوحيد)، و`premiumFree` أُوقف بإذنه. الآن: اختبار الشراء (التذكرة، ثم السنوي، ثم الدائم أخيرًا).
 **انتبه:** في Play Console تطبيقان باسم TankGo. الصحيح `com.yarnazlabs.tankgo`، والقديم `com.nashwanadil.fuelprices` لا يُعمل عليه.
-ثم: بنود App-Inhalte ← إيقاف `premiumFree` بإذنه ← اختبار الشراء ← الإنتاج.
+ثم: بنود App-Inhalte ← الإنتاج.
 
 ## الوضع الآن
 - الحساب حساب مؤسسة (D-U-N-S اكتمل)، وحالة التاجر معتمدة. لا يُشترط اختبار 12 مختبرًا/14 يومًا.
@@ -14,7 +14,7 @@
 - المفتاح: `android\fuelprices-release.jks` مع `keystore.properties` (خارج Git). النسخة الاحتياطية طُلبت ولم يؤكدها.
 - الإصدار `1.0.0+4` (الرمزان 2 و3 في مكتبة Play منذ 22.11.2026، قديمان فلا يُنشران؛ وله نسخة في الاختبار المغلق)، المعرّف `com.yarnazlabs.tankgo`.
 - 3 منتجات فقط؛ الشهري حُذف بقراره. الأسعار بقراره: 4.99 / 1.99 / 12.99 €، والتطبيق يقرأها من Play.
-- `v1/config.json` (فرع `data`): `premiumFree = true`.
+- `v1/config.json` (فرع `data`): `premiumFree = false` (منذ 01.01.2027).
 - قرار: البقاء على Flutter، لا غلاف WebView.
 
 ## قبل الرفع
@@ -28,7 +28,7 @@
 - [ ] App-Inhalte: Datenschutzerklärung (`https://tankgo.nashwanadil.com/privacy.html`)، Datensicherheit، Anzeigen، Zielgruppe، Einstufung des Inhalts، App-Zugriff (الإجابات المقترحة في `store/listing.md`، راجعها قبل اعتمادها).
 - [ ] Store-Eintrag: النصوص من `store/listing.md`، الأيقونة والـFeature graphic من `store/graphics`، واللقطات من `store/screenshots` (تأكد أنها تطابق الواجهة الحالية).
 - [x] Testen → Interner Test: رفع AAB (الإصدار 4).
-- [ ] إضافة حساب نشوان مختبرًا في Interner Test (لاختبار الشراء قبل الإنتاج).
+- [x] إضافة حساب نشوان مختبرًا في Interner Test (لاختبار الشراء قبل الإنتاج).
 
 ## المنتجات (بعد رفع أول بناء، المعرّفات حرفيًا)
 | المعرّف | النوع | السعر المقترح |
@@ -38,10 +38,10 @@
 | `tankgo_lifetime` | Einmaliges Produkt | 12.99 € |
 
 - [x] إنشاؤها وتفعيلها (01.01.2027): `buy`، `yearly`، `trip-1m` (Prepaid، دون تمديد).
-- [ ] إضافة حساب نشوان في Lizenztester.
+- [x] إضافة حساب نشوان في Lizenztester.
 
 ## اختبار الشراء
-- [ ] إيقاف `premiumFree` **بإذن صريح من نشوان** (يسحب Premium المجاني من كل المستخدمين والمختبرين).
+- [x] إيقاف `premiumFree` **بإذن صريح من نشوان** (يسحب Premium المجاني من كل المستخدمين والمختبرين).
 - [ ] شراء كل منتج من الثلاثة على جهاز حقيقي. Prepaid خصوصًا: تفعيله يعتمد على API داخلي في `in_app_purchase_android` (`lib/premium.dart`)، فلا ترفع إصدار الحزمة دون اختبار.
 - [ ] الاستعادة بعد حذف التطبيق وإعادة تثبيته.
 - [ ] الإلغاء: الاشتراك يبقى مفتوحًا 7 أيام على الأكثر بعد آخر تأكيد من Play.
