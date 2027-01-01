@@ -137,10 +137,29 @@ def fr():
     return out, "prix-carburants.gouv.fr (Licence Ouverte)"
 
 
+def es_data():
+    # The ministry moved the service in December 2026; the old host is kept as a second choice.
+    path = "/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
+    err = None
+    for host in ("energia.serviciosmin.gob.es", "sedeaplicaciones.minetur.gob.es"):
+        try:
+            raw = fetch("https://" + host + path, accept="application/json", timeout=90, retries=2)
+            try:
+                d = json.loads(raw.decode("utf-8-sig"))
+            except ValueError:
+                raise RuntimeError(f"not JSON ({len(raw)} bytes): {raw[:200]!r}")
+            if not d.get("ListaEESSPrecio"):
+                raise RuntimeError(f"no stations: {d.get('ResultadoConsulta')!r}")
+            log(f"  ES: using {host}")
+            return d
+        except Exception as e:
+            err = e
+            log(f"  ES {host} failed: {e}")
+    raise err
+
+
 def es():
-    url = ("https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/"
-           "PreciosCarburantes/EstacionesTerrestres/")
-    d = json.loads(fetch(url, accept="application/json", timeout=240, retries=3).decode("utf-8-sig"))
+    d = es_data()
     try:
         date = datetime.strptime(d.get("Fecha", "")[:10], "%d/%m/%Y").strftime("%Y-%m-%d")
     except ValueError:
