@@ -108,8 +108,8 @@ Premium
 
 | Product ID | Type | Name | Suggested price |
 |---|---|---|---|
-| `tankgo_yearly` | Subscription, base plan auto-renewing 1 year | TankGo Premium – Yearly | 3.99 € |
-| `tankgo_lifetime` | One-time product (non-consumable) | TankGo Premium – Lifetime | 9.99 € |
+| `tankgo_yearly` | Subscription, base plan auto-renewing 1 year | TankGo Premium – Yearly | 4.99 € |
+| `tankgo_lifetime` | One-time product (non-consumable) | TankGo Premium – Lifetime | 12.99 € |
 | `tankgo_trip_1m` | Subscription, base plan **prepaid** 1 month | TankGo Trip Pass | 1.99 € |
 
 ## Data safety (App content → Data safety)

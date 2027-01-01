@@ -24,9 +24,9 @@
 ## المنتجات (بعد رفع أول بناء، المعرّفات حرفيًا)
 | المعرّف | النوع | السعر المقترح |
 |---|---|---|
-| `tankgo_yearly` | Abo، تجديد سنوي | 3.99 € |
+| `tankgo_yearly` | Abo، تجديد سنوي | 4.99 € |
 | `tankgo_trip_1m` | Abo، خطة Prepaid لشهر | 1.99 € |
-| `tankgo_lifetime` | Einmaliges Produkt | 9.99 € |
+| `tankgo_lifetime` | Einmaliges Produkt | 12.99 € |
 
 - [ ] إنشاؤها وتفعيلها.
 - [ ] إضافة حساب نشوان في Lizenztester.
