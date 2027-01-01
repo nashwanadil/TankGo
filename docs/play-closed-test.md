@@ -3,8 +3,9 @@
 ابدأ من «الخطوة الحالية»، خطوة واحدة في كل رد. أسماء قوائم Play Console بالألمانية تقريبية، وشروط Google تتغير: تحقّق منها في الواجهة.
 
 ## الخطوة الحالية
-رفع AAB إلى **Interner Test**. التطبيق موجود في Play Console. رُفض الرمزان 2 و3 لأنهما مستعملان، فرُفع الإصدار إلى `1.0.0+4`. المنتظر من نشوان: بناء AAB جديد ورفعه.
-ثم: بنود App-Inhalte ← المنتجات الثلاثة ← Lizenztester ← إيقاف `premiumFree` بإذنه ← اختبار الشراء ← الإنتاج.
+الإصدار `4 (1.0.0)` منشور في **Interner Test** منذ 01.01.2027 23:46. الآن: إنشاء المنتجات الثلاثة، بدءًا بـ `tankgo_lifetime`.
+**انتبه:** في Play Console تطبيقان باسم TankGo. الصحيح `com.yarnazlabs.tankgo`، والقديم `com.nashwanadil.fuelprices` لا يُعمل عليه.
+ثم: Lizenztester ← بنود App-Inhalte ← إيقاف `premiumFree` بإذنه ← اختبار الشراء ← الإنتاج.
 
 ## الوضع الآن
 - الحساب حساب مؤسسة (D-U-N-S اكتمل)، وحالة التاجر معتمدة. لا يُشترط اختبار 12 مختبرًا/14 يومًا.
@@ -23,10 +24,11 @@
 
 ## Play Console
 - [x] التحقق من نوع الحساب (persönlich / Organisation) وهل يُشترط عدد مختبرين ومدة قبل الإنتاج.
-- [ ] إنشاء التطبيق (إن لم يوجد) وتفعيل Play App Signing.
+- [x] إنشاء التطبيق (إن لم يوجد) وتفعيل Play App Signing.
 - [ ] App-Inhalte: Datenschutzerklärung (`https://tankgo.nashwanadil.com/privacy.html`)، Datensicherheit، Anzeigen، Zielgruppe، Einstufung des Inhalts، App-Zugriff (الإجابات المقترحة في `store/listing.md`، راجعها قبل اعتمادها).
 - [ ] Store-Eintrag: النصوص من `store/listing.md`، الأيقونة والـFeature graphic من `store/graphics`، واللقطات من `store/screenshots` (تأكد أنها تطابق الواجهة الحالية).
-- [ ] Testen → Interner Test: رفع AAB وإضافة حساب نشوان مختبرًا (لاختبار الشراء قبل الإنتاج).
+- [x] Testen → Interner Test: رفع AAB (الإصدار 4).
+- [ ] إضافة حساب نشوان مختبرًا في Interner Test (لاختبار الشراء قبل الإنتاج).
 
 ## المنتجات (بعد رفع أول بناء، المعرّفات حرفيًا)
 | المعرّف | النوع | السعر المقترح |
