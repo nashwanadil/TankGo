@@ -10,13 +10,12 @@ import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_inte
 import 'package:shared_preferences/shared_preferences.dart';
 
 const idTrip = 'tankgo_trip_1m';
-const idMonth = 'tankgo_monthly';
 const idYear = 'tankgo_yearly';
 const idLife = 'tankgo_lifetime';
-const productIds = {idTrip, idMonth, idYear, idLife};
+const productIds = {idTrip, idYear, idLife};
 
 /// Auto-renewing subscriptions: Play reports them only while active, and the purchase carries no expiry.
-const renewingIds = {idMonth, idYear};
+const renewingIds = {idYear};
 
 /// How long an active subscription stays unlocked without a fresh confirmation from Play (offline use).
 const renewGrace = Duration(days: 7);
@@ -30,7 +29,6 @@ const premiumDebug = bool.fromEnvironment('PREMIUM_DEBUG');
 /// Entitlement length per product; null = forever.
 Duration? entitlementFor(String id) => switch (id) {
   idTrip => const Duration(days: 31),
-  idMonth => const Duration(days: 32),
   idYear => const Duration(days: 367),
   _ => null,
 };
