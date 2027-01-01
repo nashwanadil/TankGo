@@ -3,23 +3,23 @@
 ابدأ من أول بند غير مؤشَّر، خطوة واحدة في كل رد. أسماء قوائم Play Console بالألمانية تقريبية، وشروط Google تتغير: تحقّق منها في الواجهة.
 
 ## الوضع الآن
-- حالة التاجر في Play معتمدة (Gewerbeschein). D-U-N-S منتظر (حساب مؤسسة).
+- حالة التاجر في Play معتمدة (Gewerbeschein). الحساب صار حساب مؤسسة (01.01.2027)، فلا يُشترط اختبار 12 مختبرًا/14 يومًا.
 - الإصدار في `pubspec.yaml`: `1.0.0+2`. معرّف التطبيق: `com.yarnazlabs.tankgo`.
 - الكود فيه 3 منتجات (حُذف الشهري بقرار نشوان 01.01.2027). `flutter test` نجح (37) على جهاز نشوان بعد آخر تعديل للكود.
 - `v1/config.json` (فرع `data`): `premiumFree = true`.
 - لا شيء مرفوع إلى Play بعد، ولا منتجات مُنشأة (حسب آخر ما قاله نشوان).
 
 ## قبل الرفع
-- [ ] `android/keystore.properties` موجود على جهاز نشوان (بدونه يُوقَّع البناء بمفتاح debug ويرفضه Play). المفتاح لا يُقرأ ولا يُرفع.
+- [x] `android/keystore.properties` موجود على جهاز نشوان (بدونه يُوقَّع البناء بمفتاح debug ويرفضه Play). المفتاح لا يُقرأ ولا يُرفع.
 - [ ] نسخة احتياطية من ملف المفتاح وكلمات سره خارج الجهاز.
-- [ ] `git pull` ثم `flutter test` ثم `flutter build appbundle --release`. ارفع `versionCode` إن كان 2 مستعملًا.
+- [x] `git pull` ثم `flutter test` ثم `flutter build appbundle --release`. ارفع `versionCode` إن كان 2 مستعملًا.
 
 ## Play Console
-- [ ] التحقق من نوع الحساب (persönlich / Organisation) وهل يُشترط عدد مختبرين ومدة قبل الإنتاج.
+- [x] التحقق من نوع الحساب (persönlich / Organisation) وهل يُشترط عدد مختبرين ومدة قبل الإنتاج.
 - [ ] إنشاء التطبيق (إن لم يوجد) وتفعيل Play App Signing.
 - [ ] App-Inhalte: Datenschutzerklärung (`https://tankgo.nashwanadil.com/privacy.html`)، Datensicherheit، Anzeigen، Zielgruppe، Einstufung des Inhalts، App-Zugriff (الإجابات المقترحة في `store/listing.md`، راجعها قبل اعتمادها).
 - [ ] Store-Eintrag: النصوص من `store/listing.md`، الأيقونة والـFeature graphic من `store/graphics`، واللقطات من `store/screenshots` (تأكد أنها تطابق الواجهة الحالية).
-- [ ] Testen → Geschlossener Test: رفع AAB، قائمة المختبرين، الدول، ثم الإرسال للمراجعة.
+- [ ] Testen → Interner Test: رفع AAB وإضافة حساب نشوان مختبرًا (لاختبار الشراء قبل الإنتاج).
 
 ## المنتجات (بعد رفع أول بناء، المعرّفات حرفيًا)
 | المعرّف | النوع | السعر المقترح |
