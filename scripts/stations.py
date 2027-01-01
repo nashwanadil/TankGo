@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build per-station fuel price files (FR, ES, IT). Stdlib only.
 Output: $OUT_DIR/stations/{CC}.json and index.json (never committed; deployed only)."""
-import csv, gzip, io, json, os, sys, time, zipfile, urllib.request
+import csv, gzip, io, json, os, socket, sys, time, zipfile, urllib.request
 import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
 from datetime import datetime, timezone
@@ -143,6 +143,8 @@ def es_data():
     err = None
     for host in ("energia.serviciosmin.gob.es", "sedeaplicaciones.minetur.gob.es"):
         try:
+            # Fail fast: the new host drops connections from GitHub's servers (seen 01.01.2027).
+            socket.create_connection((host, 443), timeout=10).close()
             raw = fetch("https://" + host + path, accept="application/json", timeout=90, retries=2)
             try:
                 d = json.loads(raw.decode("utf-8-sig"))
