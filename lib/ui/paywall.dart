@@ -5,8 +5,10 @@ import '../strings.dart';
 import 'brand.dart';
 import 'legal_links.dart';
 
-Future<void> showPaywall(BuildContext context, Premium premium) =>
-    showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, builder: (_) => _Paywall(premium));
+Future<void> showPaywall(BuildContext context, Premium premium) {
+  premium.start(); // retries only when the store or its products are missing
+  return showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, builder: (_) => _Paywall(premium));
+}
 
 class _Paywall extends StatelessWidget {
   const _Paywall(this.premium);
@@ -92,7 +94,7 @@ class _Paywall extends StatelessWidget {
                           style: const TextStyle(color: riseSoft),
                         ),
                       ),
-                    if (premium.error != null && premium.storeReady)
+                    if (premium.error != null)
                       Text(
                         premium.error!,
                         textAlign: TextAlign.center,

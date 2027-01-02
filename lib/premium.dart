@@ -33,16 +33,46 @@ Duration? entitlementFor(String id) => switch (id) {
   _ => null,
 };
 
+/// Connects with prepaid plans enabled from the first call. Reconnecting to switch them on raced with the first
+/// connection and could leave the app without a store until the next launch.
+class PrepaidBillingClient extends BillingClient {
+  PrepaidBillingClient(super.onPurchasesUpdated, super.alternativeBillingListener, {super.api});
+
+  @override
+  Future<BillingResultWrapper> startConnection({
+    required OnBillingServiceDisconnected onBillingServiceDisconnected,
+    BillingChoiceMode billingChoiceMode = BillingChoiceMode.playBillingOnly,
+    PendingPurchasesParamsWrapper? pendingPurchasesParams,
+  }) => super.startConnection(
+    onBillingServiceDisconnected: onBillingServiceDisconnected,
+    billingChoiceMode: billingChoiceMode,
+    pendingPurchasesParams: const PendingPurchasesParamsWrapper(enablePrepaidPlans: true),
+  );
+}
+
 /// Client-side entitlement store (no server validation) backed by Play Billing.
 class Premium extends ChangeNotifier {
-  Premium(this._p, {this.billing = true, DateTime Function()? now}) : _now = now ?? DateTime.now;
+  Premium(
+    this._p, {
+    this.billing = true,
+    DateTime Function()? now,
+    InAppPurchasePlatform Function()? openStore,
+    this.storeTimeout = const Duration(seconds: 10),
+    this.retryDelay = const Duration(seconds: 2),
+  }) : _now = now ?? DateTime.now,
+       _openStore = openStore ?? _defaultStore;
   final SharedPreferences _p;
   final bool billing;
   final DateTime Function() _now;
+  final InAppPurchasePlatform Function() _openStore;
+  final Duration storeTimeout;
+  final Duration retryDelay;
 
   List<ProductDetails> products = const [];
   bool storeReady = false;
   bool busy = false;
+  bool _starting = false;
+  InAppPurchasePlatform? _store;
   String? error;
   StreamSubscription<List<PurchaseDetails>>? _sub;
 
@@ -85,31 +115,49 @@ class Premium extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Connects to the store, up to three times. Called at launch and again when the paywall opens without a store.
   Future<void> start() async {
-    if (!billing || kIsWeb) return;
-    try {
-      if (defaultTargetPlatform == TargetPlatform.android) await _enablePrepaid();
-      final iap = InAppPurchase.instance;
-      _sub = iap.purchaseStream.listen(_onPurchases, onError: (Object e) => _fail('$e'));
-      storeReady = await iap.isAvailable();
-      if (storeReady) {
-        final r = await iap.queryProductDetails(productIds);
-        products = r.productDetails..sort((a, b) => a.rawPrice.compareTo(b.rawPrice));
-        await iap.restorePurchases();
+    if (!billing || kIsWeb || _starting || (storeReady && products.isNotEmpty)) return;
+    _starting = true;
+    error = null;
+    for (var i = 0; i < 3; i++) {
+      if (i > 0) await Future<void>.delayed(retryDelay * i);
+      try {
+        await _connect();
+        if (storeReady) break;
+      } catch (e) {
+        error = '$e';
       }
-    } catch (e) {
-      _fail('$e');
     }
+    _starting = false;
     notifyListeners();
   }
 
-  /// Prepaid plans (tankgo_trip_1m) need enablePrepaidPlans, which the plugin only exposes for tests.
-  static Future<void> _enablePrepaid() async {
+  Future<void> _connect() async {
+    if (!storeReady) {
+      await _sub?.cancel();
+      final store = _store = _openStore();
+      _sub = store.purchaseStream.listen(_onPurchases, onError: (Object e) => _fail('$e'));
+      // A lost connection callback would otherwise wait forever.
+      storeReady = await store.isAvailable().timeout(storeTimeout);
+      if (!storeReady) return;
+    }
+    error = null;
+    final r = await _store!.queryProductDetails(productIds);
+    products = r.productDetails..sort((a, b) => a.rawPrice.compareTo(b.rawPrice));
+    await _store!.restorePurchases();
+  }
+
+  /// On Android `InAppPurchase.instance` is not used: it registers a client without prepaid plans (tankgo_trip_1m).
+  static InAppPurchasePlatform _defaultStore() {
+    if (defaultTargetPlatform != TargetPlatform.android) {
+      InAppPurchase.instance;
+      return InAppPurchasePlatform.instance;
+    }
     // ignore: invalid_use_of_visible_for_testing_member
-    final m = BillingClientManager();
-    await m.reconnectWithPendingPurchasesParams(const PendingPurchasesParamsWrapper(enablePrepaidPlans: true));
-    // ignore: invalid_use_of_visible_for_testing_member
-    InAppPurchasePlatform.instance = InAppPurchaseAndroidPlatform(manager: m);
+    return InAppPurchasePlatform.instance = InAppPurchaseAndroidPlatform(
+      manager: BillingClientManager(billingClientFactory: PrepaidBillingClient.new),
+    );
   }
 
   ProductDetails? product(String id) {
@@ -126,7 +174,7 @@ class Premium extends ChangeNotifier {
     busy = true;
     notifyListeners();
     try {
-      await InAppPurchase.instance.buyNonConsumable(purchaseParam: PurchaseParam(productDetails: p));
+      await _store!.buyNonConsumable(purchaseParam: PurchaseParam(productDetails: p));
     } catch (e) {
       _fail('$e');
     }
@@ -137,7 +185,7 @@ class Premium extends ChangeNotifier {
     busy = true;
     notifyListeners();
     try {
-      await InAppPurchase.instance.restorePurchases();
+      await _store!.restorePurchases();
     } catch (e) {
       _fail('$e');
     }
@@ -160,7 +208,7 @@ class Premium extends ChangeNotifier {
         case PurchaseStatus.pending:
           break;
       }
-      if (d.pendingCompletePurchase) await InAppPurchase.instance.completePurchase(d);
+      if (d.pendingCompletePurchase) await _store!.completePurchase(d);
     }
     notifyListeners();
   }
