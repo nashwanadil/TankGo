@@ -750,7 +750,7 @@ class _HomePageState extends State<HomePage> {
       child: ListTile(
         leading: const Icon(Icons.local_gas_station, color: gold, size: 30),
         title: Text(tx(c, 'stNear'), style: const TextStyle(fontWeight: FontWeight.w700)),
-        subtitle: Text(tx(c, 'stCovered')),
+        subtitle: Text('${tx(c, 'stCovered')} · ${tx(c, 'stSearch')}'),
         trailing: Icon(Icons.chevron_right, color: Theme.of(c).colorScheme.onSurface),
         onTap: _openStations,
       ),

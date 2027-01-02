@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data.dart';
+import '../countries.dart';
 import '../location.dart';
+import '../places.dart';
 import '../settings.dart';
 import '../stations.dart';
 import '../strings.dart';
@@ -21,7 +23,9 @@ Uri navigationUri(Station s) => Uri.parse('https://www.google.com/maps/dir/?api=
 
 enum _Phase { locating, needLocation, loading, notCovered, error, ready }
 
-/// Free feature: cheapest stations around the (coarse) device position.
+enum _Search { idle, loading, error, ready }
+
+/// Free feature: cheapest stations around the (coarse) device position or around a town picked by name.
 /// Whole country files are downloaded and filtered locally, so the position is never sent anywhere.
 class StationsPage extends StatefulWidget {
   const StationsPage({super.key, required this.api, required this.settings, this.fuel, this.location = const DeviceLocation(), this.openUrl = _openExternal});
@@ -45,10 +49,69 @@ class _StationsPageState extends State<StationsPage> {
   String _source = '';
   DateTime? _updated;
 
+  // Search by country and town; independent of the location, so neither waits for the other.
+  bool _searching = false;
+  List<String>? _countries;
+  String? _cc;
+  _Search _sPhase = _Search.idle;
+  StationFile? _file;
+  List<Place> _places = const [];
+  Place? _place;
+  final _query = TextEditingController();
+
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  Future<void> _openSearch() async {
+    setState(() => _searching = true);
+    if (_countries != null) return;
+    final index = await widget.api.stationIndex(maxAge: const Duration(days: 7));
+    if (!mounted || _countries != null) return;
+    setState(() => _countries = [for (final cc in stationCountries.keys) if (index?.contains(cc) ?? true) cc]);
+    final home = widget.settings.country;
+    if (_cc == null && _countries!.contains(home)) _pickCountry(home!);
+  }
+
+  Future<void> _pickCountry(String cc) async {
+    setState(() {
+      _cc = cc;
+      _sPhase = _Search.loading;
+      _place = null;
+      _query.clear();
+    });
+    try {
+      final f = await widget.api.stations(cc);
+      if (!mounted || _cc != cc) return;
+      final places = placesOf(f);
+      setState(() {
+        _file = f;
+        _places = places;
+        _sPhase = _Search.ready;
+      });
+    } catch (_) {
+      if (mounted && _cc == cc) setState(() => _sPhase = _Search.error);
+    }
+  }
+
+  void _pickPlace(Place p) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    _query.text = p.name;
+    setState(() => _place = p);
+  }
+
+  /// Outside the covered countries the search opens by itself, unless the user has already moved on.
+  void _notCovered() {
+    setState(() => _phase = _Phase.notCovered);
+    _openSearch();
   }
 
   Future<void> _load() async {
@@ -65,18 +128,12 @@ class _StationsPageState extends State<StationsPage> {
     _lat = loc.lat;
     _lon = loc.lon;
     var cands = countriesAt(_lat, _lon);
-    if (cands.isEmpty) {
-      setState(() => _phase = _Phase.notCovered);
-      return;
-    }
+    if (cands.isEmpty) return _notCovered();
     setState(() => _phase = _Phase.loading);
     final index = await widget.api.stationIndex();
     if (!mounted) return;
     if (index != null) cands = cands.where(index.contains).toList();
-    if (cands.isEmpty) {
-      setState(() => _phase = _Phase.notCovered);
-      return;
-    }
+    if (cands.isEmpty) return _notCovered();
     try {
       final files = await Future.wait([for (final cc in cands) widget.api.stations(cc)]);
       if (!mounted) return;
@@ -94,18 +151,34 @@ class _StationsPageState extends State<StationsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tx(context, 'stNear'))),
+      appBar: AppBar(title: Text(tx(context, 'stTitle'))),
       body: Column(
         children: [
-          _stamp(context),
+          if (!_searching) _stamp(context), // the search lists the countries itself
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
+            child: SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<bool>(
+                showSelectedIcon: false,
+                style: SegmentedButton.styleFrom(selectedBackgroundColor: Theme.of(context).colorScheme.primaryContainer),
+                segments: [
+                  ButtonSegment(value: false, icon: const Icon(Icons.my_location, size: 18), label: FittedBox(fit: BoxFit.scaleDown, child: Text(tx(context, 'stNearMe'), key: const ValueKey('mode_near'), maxLines: 1))),
+                  ButtonSegment(value: true, icon: const Icon(Icons.search, size: 18), label: FittedBox(fit: BoxFit.scaleDown, child: Text(tx(context, 'stSearch'), key: const ValueKey('mode_search'), maxLines: 1))),
+                ],
+                selected: {_searching},
+                onSelectionChanged: (v) => v.first ? _openSearch() : setState(() => _searching = false),
+              ),
+            ),
+          ),
           Expanded(
-            child: switch (_phase) {
+            child: _searching ? _searchView(context) : switch (_phase) {
               _Phase.locating => _busy(tx(context, 'stLocating')),
               _Phase.loading => _busy(tx(context, 'stLoading')),
               _Phase.needLocation => _locationHelp(context),
               _Phase.notCovered => _message(context, Icons.public_off, tx(context, 'stNotCovered'), key: const ValueKey('stNotCovered')),
               _Phase.error => _message(context, Icons.cloud_off, tx(context, 'stErr'), action: FilledButton(onPressed: _load, child: Text(tr(context, 'retry')))),
-              _Phase.ready => _list(context),
+              _Phase.ready => _list(context, _stations, _lat, _lon, _source, _updated),
             },
           ),
         ],
@@ -113,7 +186,7 @@ class _StationsPageState extends State<StationsPage> {
     );
   }
 
-  /// Stamp that states, on every state of this page, where the feature works (France, Spain and Italy).
+  /// Stamp that states, on every state of the nearby view, where the feature works (France, Spain and Italy).
   Widget _stamp(BuildContext c) {
     final col = Theme.of(c).brightness == Brightness.dark ? gold : brand;
     return Padding(
@@ -182,6 +255,7 @@ class _StationsPageState extends State<StationsPage> {
         children: [
           if (blocked) FilledButton(onPressed: () => widget.location.openSettings(_locStatus), child: Text(tx(c, 'stSettings'))),
           blocked ? OutlinedButton(onPressed: _load, child: Text(tr(c, 'retry'))) : FilledButton(onPressed: _load, child: Text(tx(c, 'stAllow'))),
+          OutlinedButton.icon(onPressed: _openSearch, icon: const Icon(Icons.search, size: 18), label: Text(tx(c, 'stSearch'))),
         ],
       ),
     );
@@ -257,11 +331,110 @@ class _StationsPageState extends State<StationsPage> {
     );
   }
 
-  Widget _list(BuildContext c) {
+  Widget _searchView(BuildContext c) {
+    final countries = _countries;
+    if (countries == null) return _busy(tx(c, 'stLoading'));
+    final place = _place;
+    final head = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_phase == _Phase.notCovered && _cc == null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(tx(c, 'stNotCovered'), key: const ValueKey('stNotCovered'), textAlign: TextAlign.center),
+            ),
+          Wrap(
+            spacing: 8,
+            alignment: WrapAlignment.center,
+            children: [
+              for (final cc in countries)
+                ChoiceChip(
+                  key: ValueKey('land_$cc'),
+                  showCheckmark: false,
+                  label: Text('${countryByCode(cc)!.flag} ${countryByCode(cc)!.name}'),
+                  selected: _cc == cc,
+                  onSelected: (_) => _cc == cc && _sPhase != _Search.error ? null : _pickCountry(cc),
+                ),
+            ],
+          ),
+          if (_sPhase == _Search.ready)
+            Padding(
+              padding: const EdgeInsets.only(top: 8, bottom: 4),
+              child: TextField(
+                key: const ValueKey('placeField'),
+                controller: _query,
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: _query.text.isEmpty
+                      ? null
+                      : IconButton(
+                          icon: const Icon(Icons.close),
+                          onPressed: () => setState(() {
+                            _query.clear();
+                            _place = null;
+                          }),
+                        ),
+                  hintText: tx(c, 'stCity'),
+                  border: const OutlineInputBorder(),
+                  isDense: true,
+                ),
+                onChanged: (_) => setState(() => _place = null),
+                onSubmitted: (v) {
+                  final hits = findPlaces(_places, v);
+                  if (_place == null && hits.isNotEmpty) _pickPlace(hits.first);
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+    return Column(
+      children: [
+        head,
+        Expanded(
+          child: switch (_sPhase) {
+            _Search.idle => _message(c, Icons.travel_explore, tr(c, 'pickCountry')),
+            _Search.loading => _busy(tx(c, 'stLoading')),
+            _Search.error => _message(c, Icons.cloud_off, tx(c, 'stErr'), action: FilledButton(onPressed: () => _pickCountry(_cc!), child: Text(tr(c, 'retry')))),
+            _Search.ready => place == null ? _suggestions(c) : _list(c, _file!.stations, place.lat, place.lon, _file!.source, DateTime.tryParse(_file!.updated), town: true),
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _suggestions(BuildContext c) {
+    final hits = findPlaces(_places, _query.text);
+    if (hits.isEmpty) return _message(c, Icons.location_city, tx(c, foldText(_query.text).length < 2 ? 'stCityHint' : 'stNoPlace'));
+    final names = [for (final h in hits) h.name];
+    return ListView(
+      padding: padNav(c, const EdgeInsets.fromLTRB(16, 0, 16, 16)),
+      children: [
+        for (final p in hits)
+          ListTile(
+            key: ValueKey('place_${p.name}_${p.lat}'),
+            leading: const Icon(Icons.location_city, color: gold),
+            title: Text(p.name),
+            subtitle: Text([
+              tx(c, 'stCount').replaceFirst('{n}', '${p.count}'),
+              // Same name twice: the next larger town tells them apart.
+              if (names.where((n) => n == p.name).length > 1) ?landmark(_places, p)?.name,
+            ].join(' · ')),
+            onTap: () => _pickPlace(p),
+          ),
+      ],
+    );
+  }
+
+  /// [town]: distances are measured from the middle of the searched town, so no station is marked as nearest.
+  Widget _list(BuildContext c, List<Station> stations, double lat, double lon, String source, DateTime? updated, {bool town = false}) {
     final lang = Localizations.localeOf(c).languageCode;
-    final hits = nearbyStations(_stations, lat: _lat, lon: _lon, fuel: _fuel, radiusKm: _radius, sort: _sort);
+    final hits = nearbyStations(stations, lat: lat, lon: lon, fuel: _fuel, radiusKm: _radius, sort: _sort);
     final best = cheapest(hits);
-    final near = nearest(hits);
+    final near = town ? null : nearest(hits);
     final today = DateUtils.dateOnly(DateTime.now());
     return ListView(
       padding: padNav(c, const EdgeInsets.fromLTRB(16, 8, 16, 32)),
@@ -277,8 +450,8 @@ class _StationsPageState extends State<StationsPage> {
         const SizedBox(height: 12),
         Text(
           [
-            if (_source.isNotEmpty) tx(c, 'stSource').replaceFirst('{s}', _source),
-            if (_updated != null) tx(c, 'stAsOf').replaceFirst('{d}', fmtDate(_updated!.toLocal(), lang)),
+            if (source.isNotEmpty) tx(c, 'stSource').replaceFirst('{s}', source),
+            if (updated != null) tx(c, 'stAsOf').replaceFirst('{d}', fmtDate(updated.toLocal(), lang)),
           ].join(' · '),
           style: Theme.of(c).textTheme.bodySmall,
           textAlign: TextAlign.center,

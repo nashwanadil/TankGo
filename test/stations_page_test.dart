@@ -128,15 +128,53 @@ void main() {
     }
   });
 
-  testWidgets('outside FR/ES/IT shows not covered message', (t) async {
+  testWidgets('outside FR/ES/IT the search opens by itself', (t) async {
     final log = <Uri>[];
-    await t.pumpWidget(_app(StationsPage(api: Api(_client(log)), settings: await _settings(), location: FakeLoc([const LocResult(LocStatus.ok, 52.52, 13.40)]))));
+    SharedPreferences.setMockInitialValues({'lang': 'de', 'country': 'DE'});
+    final st = Settings(await SharedPreferences.getInstance());
+    await t.pumpWidget(_app(StationsPage(api: Api(_client(log)), settings: st, location: FakeLoc([const LocResult(LocStatus.ok, 52.52, 13.40)]))));
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('stNotCovered')), findsOneWidget);
     expect(find.text('Tankstellenpreise gibt es nur in Frankreich, Spanien und Italien.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('land_IT')), findsOneWidget);
+    expect(log.map((u) => u.path), ['/v1/stations/index.json']);
+    await t.tap(find.byKey(const ValueKey('mode_near')));
+    await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('stStamp')), findsOneWidget);
     expect(find.text('Nur in Frankreich, Spanien & Italien'), findsOneWidget);
-    expect(log, isEmpty);
+  });
+
+  testWidgets('search by country and town works without a location', (t) async {
+    final log = <Uri>[];
+    SharedPreferences.setMockInitialValues({'lang': 'de', 'country': 'DE'});
+    final st = Settings(await SharedPreferences.getInstance());
+    await t.pumpWidget(_app(StationsPage(api: Api(_client(log)), settings: st, location: FakeLoc([const LocResult(LocStatus.denied)]))));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('mode_search')));
+    await t.pumpAndSettle();
+    expect(log.map((u) => u.path), ['/v1/stations/index.json']); // nothing big before a country is picked
+    await t.tap(find.byKey(const ValueKey('land_FR')));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const ValueKey('placeField')), 'par');
+    await t.pumpAndSettle();
+    expect(find.text('2 Tankstellen'), findsOneWidget);
+    await t.tap(find.text('Paris'));
+    await t.pumpAndSettle();
+    expect(find.text('Total Rivoli'), findsOneWidget);
+    expect(find.text('Leclerc Lointain'), findsNothing); // Melun is outside 5 km
+    expect(find.text('Günstigste'), findsOneWidget);
+    expect(find.text('Nächste'), findsNothing);
+    await t.enterText(find.byKey(const ValueKey('placeField')), 'xyz');
+    await t.pumpAndSettle();
+    expect(find.textContaining('Kein Ort gefunden'), findsOneWidget);
+    expect(log.any((u) => u.toString().toLowerCase().contains('par')), isFalse); // the search stays on the device
+  });
+
+  testWidgets('a country whose source has stopped is not offered', (t) async {
+    final now = DateTime.now().toUtc();
+    final api = Api(MockClient((r) async => http.Response(jsonEncode({'countries': {'FR': {'updated': now.toIso8601String()}, 'ES': {'updated': now.subtract(const Duration(days: 30)).toIso8601String()}}}), 200)));
+    expect(await api.stationIndex(), {'FR', 'ES'});
+    expect(await api.stationIndex(maxAge: const Duration(days: 7)), {'FR'});
   });
 
   testWidgets('permission denied explains and retries; blocked offers settings', (t) async {
@@ -161,7 +199,7 @@ void main() {
   });
 
   test('station strings exist in en, de and ar', () {
-    for (final k in ['stNear', 'stCovered', 'stNotCovered', 'stPermBody', 'stAllow', 'stSettings', 'stErr', 'stCheapest', 'stAsOf', 'stSource', 'stRadius', 'stSortPrice', 'stSortDist', 'stSortNew', 'stNearest', 'stToday', 'stYesterday', 'stDaysAgo', 'stNone', 'stNote']) {
+    for (final k in ['stNear', 'stCovered', 'stNotCovered', 'stPermBody', 'stAllow', 'stSettings', 'stErr', 'stCheapest', 'stAsOf', 'stSource', 'stRadius', 'stSortPrice', 'stSortDist', 'stSortNew', 'stNearest', 'stToday', 'stYesterday', 'stDaysAgo', 'stNone', 'stNote', 'stNearMe', 'stSearch', 'stCity', 'stCityHint', 'stNoPlace', 'stCount', 'stTitle']) {
       expect(txLang('de', k), isNot(txLang('en', k)), reason: 'de $k');
       expect(txLang('ar', k), isNot(txLang('en', k)), reason: 'ar $k');
     }
@@ -188,7 +226,7 @@ void main() {
 
   test('extra strings exist for all translated languages', () {
     for (final l in ['fr', 'es', 'it', 'nl', 'pt', 'pl', 'fa', 'ku']) {
-      for (final k in ['stNear', 'pwTitle', 'tripHow', 'tripReorder', 'legal', 'tripBuy']) {
+      for (final k in ['stNear', 'stNearMe', 'stSearch', 'stNoPlace', 'pwTitle', 'tripHow', 'tripReorder', 'legal', 'tripBuy']) {
         expect(txLang(l, k), isNot(txLang('en', k)), reason: '$l $k');
       }
       expect(txLang(l, 'tripBuy'), contains('{l}'));

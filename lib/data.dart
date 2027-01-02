@@ -131,12 +131,18 @@ class Api {
   }
 
   /// Country codes that currently have station data, or null if the index cannot be read.
-  Future<Set<String>?> stationIndex() async {
+  /// [maxAge] leaves out countries whose file is known to be older (their source has stopped).
+  Future<Set<String>?> stationIndex({Duration? maxAge}) async {
     try {
       final r = await client.get(Uri.parse('$dataBase/v1/stations/index.json')).timeout(const Duration(seconds: 15));
       if (r.statusCode != 200) return null;
       final c = (jsonDecode(utf8.decode(r.bodyBytes)) as Map)['countries'] as Map?;
-      return c?.keys.cast<String>().toSet();
+      bool fresh(Object? v) {
+        final d = v is Map ? DateTime.tryParse('${v['updated']}') : null;
+        return maxAge == null || d == null || DateTime.now().difference(d) <= maxAge;
+      }
+
+      return c == null ? null : {for (final e in c.entries) if (fresh(e.value)) e.key as String};
     } catch (_) {
       return null;
     }
