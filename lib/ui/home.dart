@@ -370,18 +370,20 @@ class _HomePageState extends State<HomePage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Flexible(
-                    child: Column(
-                      children: [
-                        Text(
-                          '${tx(c, 'estNow')} · ${countryByCode(cc)!.name}',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: cream, fontSize: 14, fontWeight: FontWeight.w600),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text.rich(
+                        TextSpan(
+                          text: '${tx(c, 'estNow')}: ',
+                          style: const TextStyle(color: cream, fontSize: 16, fontWeight: FontWeight.w600),
+                          children: [
+                            TextSpan(
+                              text: '\u2066${moneyRaw(est, e.currency, lang)} ${unitLabel(e)}\u2069',
+                              style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900),
+                            ),
+                          ],
                         ),
-                        Text(
-                          '\u2066${moneyRaw(est, e.currency, lang)} ${unitLabel(e)}\u2069',
-                          style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -547,7 +549,7 @@ class _HomePageState extends State<HomePage> {
           ),
           if (e.unit == 'gal') Text('≈ ${fmtMoney(e.perLitre(v), e.currency, lang)} /L', style: const TextStyle(color: cream)),
           Text(
-            '${tr(c, e.frequency == 'daily' ? 'daily' : 'weekly')} · ${fmtDate(date, lang)}',
+            tr(c, e.frequency == 'daily' ? 'daily' : 'weekly'),
             style: const TextStyle(color: cream, fontSize: 13),
             textAlign: TextAlign.center,
           ),
