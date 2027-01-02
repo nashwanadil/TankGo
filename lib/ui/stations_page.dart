@@ -28,7 +28,10 @@ enum _Search { idle, loading, error, ready }
 /// Free feature: cheapest stations around the (coarse) device position or around a town picked by name.
 /// Whole country files are downloaded and filtered locally, so the position is never sent anywhere.
 class StationsPage extends StatefulWidget {
-  const StationsPage({super.key, required this.api, required this.settings, this.fuel, this.location = const DeviceLocation(), this.openUrl = _openExternal});
+  const StationsPage({super.key, required this.api, required this.settings, this.fuel, this.location = const DeviceLocation(), this.openUrl = _openExternal, this.pick = false});
+
+  /// Choosing a station for the fuel log: a tap returns the [Hit] instead of opening the navigation.
+  final bool pick;
   final Api api;
   final Settings settings;
   final String? fuel; // starting fuel (home screen selection); falls back to settings.fuel
@@ -493,7 +496,7 @@ class _StationsPageState extends State<StationsPage> {
           : _shape(c),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => widget.openUrl(navigationUri(s)),
+        onTap: () => widget.pick ? Navigator.pop(c, h) : widget.openUrl(navigationUri(s)),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           child: Row(

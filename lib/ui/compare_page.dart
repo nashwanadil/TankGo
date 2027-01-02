@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../countries.dart';
 import '../data.dart';
 import '../premium.dart';
+import '../settings.dart';
 import '../strings.dart';
 import '../trip.dart';
 import 'brand.dart';
@@ -11,9 +12,13 @@ import 'number_row.dart';
 import 'home.dart' show fuelColor, fuelName, fuelOrder;
 import 'paywall.dart';
 
+/// Distance one way (km) up to which driving there and back costs less fuel than it saves.
+double worthKm({required double saving, required double consumption, required double price}) => saving / (2 * consumption / 100 * price);
+
 /// Country-vs-neighbours list. [all] shows every EU country (Premium page).
 class CompareList extends StatefulWidget {
-  const CompareList({super.key, required this.entries, required this.home, required this.premium, required this.fuel, this.all = false, this.onShowAll});
+  const CompareList({super.key, required this.entries, required this.home, required this.premium, required this.fuel, this.settings, this.all = false, this.onShowAll});
+  final Settings? settings;
   final Map<String, Entry> entries;
   final String home;
   final Premium premium;
@@ -26,10 +31,12 @@ class CompareList extends StatefulWidget {
 
 class _CompareListState extends State<CompareList> {
   final _l = TextEditingController(text: '50');
+  late final _cons = TextEditingController(text: inputText(widget.settings?.consumption(widget.fuel) ?? 6.5, 1, widget.settings?.lang ?? 'en'));
 
   @override
   void dispose() {
     _l.dispose();
+    _cons.dispose();
     super.dispose();
   }
 
@@ -50,6 +57,7 @@ class _CompareListState extends State<CompareList> {
     if (rows.isEmpty) return const SizedBox();
     final homePrice = rows.where((r) => r.$1 == widget.home).map((r) => r.$2).firstOrNull;
     final liters = double.tryParse(_l.text.replaceAll(',', '.')) ?? 0;
+    final cons = double.tryParse(_cons.text.replaceAll(',', '.')) ?? 0;
     final near = neighbours[widget.home] ?? const <String>[];
     final nearSet = {widget.home, ...(near.isEmpty ? rows.take(4).map((r) => r.$1) : near)};
     return ListenableBuilder(
@@ -63,6 +71,14 @@ class _CompareListState extends State<CompareList> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             NumberRow(icon: Icons.local_gas_station, label: tx(context, 'cmpLiters'), controller: _l, suffix: ' L', color: gold, onChanged: (_) => setState(() {})),
+            if (homePrice != null)
+              NumberRow(
+                icon: Icons.water_drop_outlined,
+                label: tx(context, 'tripCons'),
+                controller: _cons,
+                color: gold,
+                onChanged: (_) => setState(() => widget.settings?.setConsumption(double.tryParse(_cons.text.replaceAll(',', '.')) ?? 0)),
+              ),
             if (homePrice != null && liters > 0)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
@@ -96,9 +112,23 @@ class _CompareListState extends State<CompareList> {
                     child: ListTile(
                       leading: Text(c.flag, style: const TextStyle(fontSize: 26)),
                       title: Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      subtitle: Text(
-                        isHome ? tx(context, 'yourCountry') : (diff == null ? '' : '${tx(context, 'cmpSave')}: ${diff >= 0 ? '+' : ''}${fmtMoney(diff, 'EUR', lang, 2)}'),
-                        style: TextStyle(color: isHome || diff == null ? null : (diff >= 0 ? positive : Theme.of(context).colorScheme.error), fontWeight: FontWeight.w600),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isHome ? tx(context, 'yourCountry') : (diff == null ? '' : '${tx(context, 'cmpSave')}: ${diff >= 0 ? '+' : ''}${fmtMoney(diff, 'EUR', lang, 2)}'),
+                            style: TextStyle(color: isHome || diff == null ? null : (diff >= 0 ? positive : Theme.of(context).colorScheme.error), fontWeight: FontWeight.w600),
+                          ),
+                          if (!isHome && diff != null && diff > 0 && cons > 0)
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                tx(context, 'cmpWorth').replaceFirst('{km}', fmtNum(worthKm(saving: diff, consumption: cons, price: homePrice!).floorToDouble(), lang, 0)),
+                                maxLines: 1,
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                            ),
+                        ],
                       ),
                       trailing: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -111,6 +141,11 @@ class _CompareListState extends State<CompareList> {
                     ),
                   );
                 },
+              ),
+            if (homePrice != null && cons > 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+                child: Text(tx(context, 'cmpWorthNote'), textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
               ),
             if (!showAll)
               Card(
@@ -131,7 +166,8 @@ class _CompareListState extends State<CompareList> {
 
 /// Full comparison of all EU countries (Premium).
 class ComparePage extends StatefulWidget {
-  const ComparePage({super.key, required this.entries, required this.home, required this.premium, this.fuel = 'e95'});
+  const ComparePage({super.key, required this.entries, required this.home, required this.premium, this.fuel = 'e95', this.settings});
+  final Settings? settings;
   final Map<String, Entry> entries;
   final String home;
   final Premium premium;
@@ -161,7 +197,7 @@ class _ComparePageState extends State<ComparePage> {
             ],
           ),
           const SizedBox(height: 12),
-          CompareList(entries: widget.entries, home: widget.home, premium: widget.premium, fuel: _fuel, all: true),
+          CompareList(entries: widget.entries, home: widget.home, premium: widget.premium, fuel: _fuel, settings: widget.settings, all: true),
         ],
       ),
     );

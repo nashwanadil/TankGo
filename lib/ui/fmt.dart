@@ -44,6 +44,12 @@ String fmtShortDate(DateTime d, String lang) {
 String fmtTank(double liters, double perLitre, String cur, String lang) =>
     '\u2066${fmtNum(liters, lang, liters % 1 == 0 ? 0 : 1)} L = ${moneyRaw(liters * perLitre, cur, lang, 2)}\u2069';
 
+/// Number as text for an input field: decimal comma where the language uses one, no thousands separators.
+String inputText(double v, int d, String lang) {
+  final s = v.toStringAsFixed(d);
+  return fmtNum(1.5, lang, 1).contains(',') ? s.replaceFirst('.', ',') : s;
+}
+
 /// Grid and label step for a price chart: about four round steps (1, 2 or 5 · 10ⁿ), never below one cent.
 double niceStep(double range) {
   final raw = math.max(range / 4, 0.01);

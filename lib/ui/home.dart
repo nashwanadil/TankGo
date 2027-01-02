@@ -11,6 +11,7 @@ import 'calc_page.dart';
 import 'compare_page.dart';
 import 'country_sheet.dart';
 import 'lang_flag.dart';
+import 'log_page.dart';
 import 'paywall.dart';
 import 'trip_page.dart';
 import 'fmt.dart';
@@ -173,7 +174,7 @@ class _HomePageState extends State<HomePage> {
             onPressed: () async {
               final e = (await _latest).value?[cc];
               if (e == null || !context.mounted) return;
-              Navigator.push(context, MaterialPageRoute<void>(builder: (_) => CalcPage(entry: e)));
+              Navigator.push(context, MaterialPageRoute<void>(builder: (_) => CalcPage(entry: e, settings: widget.settings, fuel: _fuel)));
             },
           ),
           IconButton(
@@ -232,6 +233,7 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 8),
                 _tiles(context, entry, lang),
                 if (hasStations) ...[_stationsCard(context)],
+                _logCard(context, lang),
                 const SizedBox(height: 8),
                 _chartCard(context, cc, entry, lang),
                 const SizedBox(height: 8),
@@ -347,7 +349,20 @@ class _HomePageState extends State<HomePage> {
   Widget _estimate(BuildContext c, String cc, Entry e, String lang) => FutureBuilder<Map<String, Series>>(
     future: _histOf(cc),
     builder: (c, s) {
-      final est = estimateNow(e, _fuel, s.data?[_fuel], DateTime.now());
+      final now = DateTime.now();
+      final step = pendingTaxStep(e, cc, _fuel, now);
+      if (step != null) {
+        return Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(
+            tx(c, 'taxStep').replaceFirst('{d}', fmtShortDate(step, lang)),
+            key: const ValueKey('taxStep'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: cream, fontSize: 14, fontWeight: FontWeight.w600),
+          ),
+        );
+      }
+      final est = estimateNow(e, _fuel, s.data?[_fuel], now, steps: taxStepsFor(cc, _fuel));
       if (est == null) return const SizedBox.shrink();
       return Padding(
         padding: const EdgeInsets.only(top: 6),
@@ -740,6 +755,23 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Widget _logCard(BuildContext c, String lang) => ListenableBuilder(
+    listenable: widget.settings.log,
+    builder: (c, _) {
+      final avg = widget.settings.log.average();
+      return Card(
+        key: const ValueKey('logCard'),
+        child: ListTile(
+          leading: Icon(Icons.menu_book, color: Theme.of(c).colorScheme.primary, size: 30),
+          title: Text(tx(c, 'log'), style: const TextStyle(fontWeight: FontWeight.w700)),
+          subtitle: Text(avg == null ? tx(c, 'logSub') : '${tx(c, 'logAvg')}: \u2066${fmtNum(avg, lang, 1)} L/100 km\u2069'),
+          trailing: Icon(Icons.chevron_right, color: Theme.of(c).colorScheme.onSurface),
+          onTap: () => Navigator.push(c, MaterialPageRoute<void>(builder: (_) => LogPage(api: widget.api, settings: widget.settings))),
+        ),
+      );
+    },
+  );
+
   Widget _stationsCard(BuildContext c) {
     return Card(
       key: const ValueKey('stNear'),
@@ -975,10 +1007,11 @@ class _HomePageState extends State<HomePage> {
               home: cc,
               premium: widget.premium,
               fuel: _fuel,
+              settings: widget.settings,
               onShowAll: () => Navigator.push(
                 c,
                 MaterialPageRoute<void>(
-                  builder: (_) => ComparePage(entries: all, home: cc, premium: widget.premium, fuel: _fuel),
+                  builder: (_) => ComparePage(entries: all, home: cc, premium: widget.premium, fuel: _fuel, settings: widget.settings),
                 ),
               ),
             ),

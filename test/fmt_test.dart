@@ -11,4 +11,10 @@ void main() {
       expect(r / niceStep(r), inInclusiveRange(2 - 1e-9, 7), reason: '$r');
     }
   });
+
+  test('input fields use the decimal sign of the language, without grouping', () {
+    expect(inputText(1234.5, 2, 'de'), '1234,50');
+    expect(inputText(1234.5, 2, 'en'), '1234.50');
+    expect(inputText(6.5, 1, 'ku'), '6.5');
+  });
 }

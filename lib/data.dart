@@ -41,22 +41,46 @@ class Signal {
 
 /// Estimated price for today: the latest official price carried forward by the average daily
 /// change of the last 28 days (random walk with drift). Change is capped at 5 % of the price.
-/// Returns null when the history is too short.
-double? estimateNow(Entry e, String fuel, Series? hist, DateTime now) {
+/// Returns null when the history is too short, or when a fuel tax change ([steps]) lies in the period used:
+/// a sudden step is neither in the old price nor part of a trend.
+double? estimateNow(Entry e, String fuel, Series? hist, DateTime now, {List<DateTime> steps = const []}) {
   final price = e.prices[fuel];
   if (price == null || hist == null) return null;
   final from = e.date.subtract(const Duration(days: 28));
   final pts = [for (final p in hist.points) if (!p.$1.isBefore(from) && !p.$1.isAfter(e.date)) p];
   if (pts.length < 3) return null;
-  final span = _dayDiff(pts.first.$1, pts.last.$1);
+  final span = dayDiff(pts.first.$1, pts.last.$1);
   if (span <= 0) return null;
+  if (steps.any((s) => dayDiff(pts.first.$1, s) > 0 && dayDiff(s, now) >= 0)) return null;
   final perDay = (pts.last.$2 - pts.first.$2) / span;
-  final age = _dayDiff(e.date, now).clamp(0, 14);
+  final age = dayDiff(e.date, now).clamp(0, 14);
   final cap = price * 0.05;
   return price + (perDay * age).clamp(-cap, cap);
 }
 
-int _dayDiff(DateTime a, DateTime b) => DateTime.utc(b.year, b.month, b.day).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
+/// Days on which a country changed its tax on petrol and diesel. `v1/config.json` (`taxSteps`) can add more.
+final Map<String, List<DateTime>> taxSteps = {
+  'DE': [DateTime(2027, 1, 1)], // end of the temporary fuel tax cut
+};
+
+List<DateTime> taxStepsFor(String cc, String fuel) => fuel == 'lpg' ? const [] : taxSteps[cc] ?? const [];
+
+/// Reads `{"DE": ["2027-01-01"]}`; anything else is ignored.
+void addTaxSteps(Object? v) {
+  if (v is! Map) return;
+  for (final e in v.entries) {
+    for (final x in e.value is List ? e.value as List : const []) {
+      final d = DateTime.tryParse('$x');
+      if (d != null) taxSteps['${e.key}'] = [...?taxSteps['${e.key}'], d];
+    }
+  }
+}
+
+/// The tax change that the latest official price does not contain yet, or null.
+DateTime? pendingTaxStep(Entry e, String cc, String fuel, DateTime now) =>
+    taxStepsFor(cc, fuel).where((s) => dayDiff(e.date, s) > 0 && dayDiff(s, now) >= 0).firstOrNull;
+
+int dayDiff(DateTime a, DateTime b) => DateTime.utc(b.year, b.month, b.day).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
 
 class Loaded<T> {
   final T? value;

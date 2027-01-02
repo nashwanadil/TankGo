@@ -35,7 +35,7 @@ class _LegRow {
 
 class _TripPageState extends State<TripPage> {
   final _tank = TextEditingController(text: '50');
-  final _cons = TextEditingController(text: '6.5');
+  late final _cons = TextEditingController(text: inputText(widget.settings?.consumption(widget.fuel) ?? 6.5, 1, widget.settings?.lang ?? 'en'));
   late final List<_LegRow> _legs = [_LegRow(widget.home == 'US' ? 'DE' : widget.home, '200')];
   late String _fuel = widget.fuel;
   bool _full = true;
@@ -193,7 +193,7 @@ class _TripPageState extends State<TripPage> {
                 ),
                 const SizedBox(height: 12),
                 NumberRow(icon: Icons.local_gas_station, label: tx(context, 'tripTank'), controller: _tank, suffix: ' L', onChanged: (_) => setState(() {})),
-                NumberRow(icon: Icons.water_drop_outlined, label: tx(context, 'tripCons'), controller: _cons, onChanged: (_) => setState(() {})),
+                NumberRow(icon: Icons.water_drop_outlined, label: tx(context, 'tripCons'), controller: _cons, onChanged: (_) => setState(() => widget.settings?.setConsumption(_n(_cons)))),
                 Card(
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(rCard),

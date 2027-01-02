@@ -1,9 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fill_log.dart';
+
 class Settings extends ChangeNotifier {
   Settings(this._p);
   final SharedPreferences _p;
+
+  late final FillLog log = FillLog(_p);
+
+  /// L/100 km for every calculation: measured from the fuel log, else what the driver typed last.
+  double consumption(String fuel) => log.average(fuel) ?? _p.getDouble('consumption') ?? 6.5;
+
+  /// Does not notify: the page that changes it shows it already.
+  Future<void> setConsumption(double v) async {
+    if (v > 0 && v < 100) await _p.setDouble('consumption', v);
+  }
 
   String? get lang => _p.getString('lang');
   String? get country => _p.getString('country');

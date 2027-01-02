@@ -30,9 +30,14 @@ void main() {
     expect(find.byIcon(Icons.lock), findsWidgets);
     expect(find.textContaining('50 L = 72.50'), findsOneWidget); // PL, full tank
     expect(t.widget<Text>(find.byKey(const ValueKey('homeTank'))).data, contains('50 L = 95.00'));
-    await t.enterText(find.byType(TextField), '40');
+    // 22.50 EUR saved / (2 * 6.5 L/100 km * 1.90 EUR) = 91 km
+    expect(find.text('Worth the drive up to 91 km away'), findsOneWidget);
+    await t.enterText(find.byType(TextField).first, '40');
     await t.pumpAndSettle();
     expect(find.textContaining('40 L = 58.00'), findsOneWidget);
+    await t.enterText(find.byType(TextField).last, '13');
+    await t.pumpAndSettle();
+    expect(find.text('Worth the drive up to 36 km away'), findsOneWidget);
   });
 
   testWidgets('free trip planner shows the demo route with a result', (t) async {

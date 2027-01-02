@@ -17,7 +17,9 @@ Future<void> main() async {
   final api = Api();
   api.config().then((c) {
     final v = c.value;
-    if (v != null) premium.setRemoteFree(v['premiumFree'] == true);
+    if (v == null) return;
+    premium.setRemoteFree(v['premiumFree'] == true);
+    addTaxSteps(v['taxSteps']);
   });
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
   runApp(TankGoApp(settings: settings, api: api, premium: premium));

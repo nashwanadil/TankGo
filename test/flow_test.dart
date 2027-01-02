@@ -114,6 +114,8 @@ void main() {
     await t.pumpWidget(TankGoApp(settings: s, api: api, premium: Premium(await SharedPreferences.getInstance(), billing: false)));
     await t.pumpAndSettle();
     expect(find.text('Latest'), findsNothing);
+    await t.scrollUntilVisible(find.byWidgetPredicate((w) => w.runtimeType.toString() == 'LineChart'), 200, scrollable: find.byType(Scrollable).first);
+    await t.pumpAndSettle();
     final box = t.getRect(find.byWidgetPredicate((w) => w.runtimeType.toString() == 'LineChart'));
     await t.ensureVisible(find.byWidgetPredicate((w) => w.runtimeType.toString() == 'LineChart'));
     await t.pumpAndSettle();

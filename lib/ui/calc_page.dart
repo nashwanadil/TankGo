@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data.dart';
+import '../settings.dart';
 import '../strings.dart';
 import 'fmt.dart';
 import 'number_row.dart';
@@ -8,15 +9,17 @@ import 'home.dart' show fuelColor, fuelName, fuelOrder;
 import 'brand.dart';
 
 class CalcPage extends StatefulWidget {
-  const CalcPage({super.key, required this.entry});
+  const CalcPage({super.key, required this.entry, required this.settings, required this.fuel});
   final Entry entry;
+  final Settings settings;
+  final String fuel;
   @override
   State<CalcPage> createState() => _CalcPageState();
 }
 
 class _CalcPageState extends State<CalcPage> {
   final _km = TextEditingController(text: '100');
-  final _cons = TextEditingController(text: '6.5');
+  late final _cons = TextEditingController(text: inputText(widget.settings.consumption(widget.fuel), 1, widget.settings.lang ?? 'en'));
 
   @override
   void dispose() {
@@ -37,7 +40,7 @@ class _CalcPageState extends State<CalcPage> {
         padding: padNav(context, const EdgeInsets.all(16)),
         children: [
           NumberRow(icon: Icons.route_outlined, label: tr(context, 'distance'), controller: _km, onChanged: (_) => setState(() {})),
-          NumberRow(icon: Icons.water_drop_outlined, label: tr(context, 'consumption'), controller: _cons, onChanged: (_) => setState(() {})),
+          NumberRow(icon: Icons.water_drop_outlined, label: tr(context, 'consumption'), controller: _cons, onChanged: (_) => setState(() => widget.settings.setConsumption(_n(_cons)))),
           const SizedBox(height: 8),
           for (final f in fuelOrder.where(e.prices.containsKey))
             Card(
