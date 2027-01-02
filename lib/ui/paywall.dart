@@ -22,7 +22,7 @@ class _Paywall extends StatelessWidget {
       builder: (context, _) {
         final t = Theme.of(context);
         final active = premium.isPremium;
-        final plans = [(idYear, 'planYear', 'planYearSub', true), (idLife, 'planLife', 'planLifeSub', false), (idTrip, 'planTrip', 'planTripSub', false)];
+        final plans = [(idTrip, 'planTrip', 'planTripSub', false), (idYear, 'planYear', 'planYearSub', true), (idLife, 'planLife', 'planLifeSub', false)];
         return Container(
           decoration: BoxDecoration(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
