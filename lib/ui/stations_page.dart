@@ -264,7 +264,7 @@ class _StationsPageState extends State<StationsPage> {
     final near = nearest(hits);
     final today = DateUtils.dateOnly(DateTime.now());
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      padding: padNav(c, const EdgeInsets.fromLTRB(16, 8, 16, 32)),
       children: [
         _controls(c),
         const SizedBox(height: 4),

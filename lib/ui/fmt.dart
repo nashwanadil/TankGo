@@ -1,4 +1,7 @@
-import 'package:intl/intl.dart';
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 
 import '../data.dart';
 
@@ -36,5 +39,20 @@ String fmtShortDate(DateTime d, String lang) {
     return d.toIso8601String().substring(5, 10);
   }
 }
+
+/// "50 L = 76,35 €" for a whole tank at [perLitre].
+String fmtTank(double liters, double perLitre, String cur, String lang) =>
+    '\u2066${fmtNum(liters, lang, liters % 1 == 0 ? 0 : 1)} L = ${moneyRaw(liters * perLitre, cur, lang, 2)}\u2069';
+
+/// Grid and label step for a price chart: about four round steps (1, 2 or 5 · 10ⁿ), never below one cent.
+double niceStep(double range) {
+  final raw = math.max(range / 4, 0.01);
+  final mag = math.pow(10, (math.log(raw) / math.ln10 + 1e-9).floor()).toDouble();
+  final f = raw / mag;
+  return mag * (f <= 1.5 ? 1 : f <= 3.5 ? 2 : f <= 7.5 ? 5 : 10);
+}
+
+/// [p] plus the height of the phone's navigation bar, which is drawn over the page.
+EdgeInsets padNav(BuildContext c, EdgeInsets p) => p.copyWith(bottom: p.bottom + MediaQuery.viewPaddingOf(c).bottom);
 
 String unitLabel(Entry e) => e.unit == 'gal' ? '/gal' : '/L';

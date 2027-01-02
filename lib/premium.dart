@@ -1,3 +1,6 @@
+// The prepaid-plan switch is only reachable through parts the plugin marks for tests (see [PrepaidBillingClient]).
+// ignore_for_file: invalid_use_of_visible_for_testing_member
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -154,7 +157,6 @@ class Premium extends ChangeNotifier {
       InAppPurchase.instance;
       return InAppPurchasePlatform.instance;
     }
-    // ignore: invalid_use_of_visible_for_testing_member
     return InAppPurchasePlatform.instance = InAppPurchaseAndroidPlatform(
       manager: BillingClientManager(billingClientFactory: PrepaidBillingClient.new),
     );

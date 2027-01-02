@@ -124,7 +124,7 @@ class _TripPageState extends State<TripPage> {
             ],
           ),
           body: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: padNav(context, const EdgeInsets.all(16)),
             children: [
               if (!_helpHidden)
                 Card(

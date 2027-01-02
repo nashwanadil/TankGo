@@ -28,6 +28,11 @@ void main() {
     expect(find.textContaining('1.850'), findsNothing); // FR locked
     expect(find.textContaining('1.600'), findsNothing); // AT locked
     expect(find.byIcon(Icons.lock), findsWidgets);
+    expect(find.textContaining('50 L = 72.50'), findsOneWidget); // PL, full tank
+    expect(t.widget<Text>(find.byKey(const ValueKey('homeTank'))).data, contains('50 L = 95.00'));
+    await t.enterText(find.byType(TextField), '40');
+    await t.pumpAndSettle();
+    expect(find.textContaining('40 L = 58.00'), findsOneWidget);
   });
 
   testWidgets('free trip planner shows the demo route with a result', (t) async {

@@ -63,6 +63,16 @@ class _CompareListState extends State<CompareList> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             NumberRow(icon: Icons.local_gas_station, label: tx(context, 'cmpLiters'), controller: _l, suffix: ' L', color: gold, onChanged: (_) => setState(() {})),
+            if (homePrice != null && liters > 0)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Text(
+                  '${countryByCode(widget.home)!.flag} \u2068${countryByCode(widget.home)!.name}\u2069: ${fmtTank(liters, homePrice, 'EUR', lang)}',
+                  key: const ValueKey('homeTank'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                ),
+              ),
             for (final r in shown)
               Builder(
                 builder: (context) {
@@ -90,7 +100,14 @@ class _CompareListState extends State<CompareList> {
                         isHome ? tx(context, 'yourCountry') : (diff == null ? '' : '${tx(context, 'cmpSave')}: ${diff >= 0 ? '+' : ''}${fmtMoney(diff, 'EUR', lang, 2)}'),
                         style: TextStyle(color: isHome || diff == null ? null : (diff >= 0 ? positive : Theme.of(context).colorScheme.error), fontWeight: FontWeight.w600),
                       ),
-                      trailing: Text(fmtMoney(r.$2, 'EUR', lang), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+                      trailing: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(fmtMoney(r.$2, 'EUR', lang), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+                          if (liters > 0) Text(fmtTank(liters, r.$2, 'EUR', lang), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                        ],
+                      ),
                     ),
                   );
                 },
@@ -134,7 +151,7 @@ class _ComparePageState extends State<ComparePage> {
     return Scaffold(
       appBar: AppBar(title: Text(tx(context, 'compare'))),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: padNav(context, const EdgeInsets.all(16)),
         children: [
           Wrap(
             spacing: 8,

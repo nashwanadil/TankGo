@@ -3,7 +3,7 @@
 ابدأ من «الخطوة الحالية»، خطوة واحدة في كل رد. أسماء قوائم Play Console بالألمانية تقريبية، وشروط Google تتغير: تحقّق منها في الواجهة.
 
 ## الخطوة الحالية
-الإصدار `4 (1.0.0)` منشور في **Interner Test** منذ 01.01.2027 23:46. المنتجات الثلاثة مفعّلة، وحساب نشوان مضاف في Lizenztests وInterner Test (هو المختبر الوحيد)، و`premiumFree` أُوقف بإذنه. شراء التذكرة نجح في الإصدار 4، ثم ظهر خلل «Der Store ist auf diesem Gerät nicht verfügbar» (سباق عند الاتصال بـ Play) وأُصلح في `1.0.0+5`. الآن: بناء الإصدار 5 ورفعه، ثم اختبار التذكرة من جديد، ثم السنوي مع الاستعادة، ثم الدائم أخيرًا (تُمسح بيانات التطبيق بين كل شراء وآخر).
+الإصدار `4 (1.0.0)` منشور في **Interner Test** منذ 01.01.2027 23:46. المنتجات الثلاثة مفعّلة، وحساب نشوان مضاف في Lizenztests وInterner Test (هو المختبر الوحيد)، و`premiumFree` أُوقف بإذنه. شراء التذكرة نجح في الإصدار 5 (بعد إصلاح سباق الاتصال بـ Play). الإصدار `1.0.0+6` جاهز في `main`: الدولة والعلم في بطاقة السعر، وسعر الخزان الكامل في المقارنة، وإصلاحات عرض. الآن: بناء الإصدار 6 ورفعه، ثم اختبار السنوي مع الاستعادة، ثم الدائم أخيرًا (تُمسح بيانات التطبيق بين كل شراء وآخر).
 **انتبه:** في Play Console تطبيقان باسم TankGo. الصحيح `com.yarnazlabs.tankgo`، والقديم `com.nashwanadil.fuelprices` لا يُعمل عليه.
 ثم: بنود App-Inhalte ← الإنتاج.
 
@@ -12,7 +12,7 @@
 - مجلد العمل على جهازه: `C:\Users\nashw\Documents\GitHub\TankGo` (المجلد القديم `C:\Users\nashw\TankGo` لا يُستعمل).
 - AAB بُني بعد حذف الشهري، والاختبارات نجحت (على جهازه): `build\app\outputs\bundle\release\app-release.aab`. بناء سابق بالمفتاح نفسه فُحص توقيعه: مفتاح الإصدار (Yarnaz Lab)، لا debug.
 - المفتاح: `android\fuelprices-release.jks` مع `keystore.properties` (خارج Git). النسخة الاحتياطية طُلبت ولم يؤكدها.
-- الإصدار `1.0.0+5` (الرمزان 2 و3 في مكتبة Play منذ 22.11.2026، قديمان فلا يُنشران؛ وله نسخة في الاختبار المغلق)، المعرّف `com.yarnazlabs.tankgo`.
+- الإصدار `1.0.0+6` (الرمزان 2 و3 في مكتبة Play منذ 22.11.2026، قديمان فلا يُنشران؛ وله نسخة في الاختبار المغلق)، المعرّف `com.yarnazlabs.tankgo`.
 - 3 منتجات فقط؛ الشهري حُذف بقراره. الأسعار بقراره: 4.99 / 1.99 / 12.99 €، والتطبيق يقرأها من Play.
 - `v1/config.json` (فرع `data`): `premiumFree = false` (منذ 01.01.2027).
 - قرار: البقاء على Flutter، لا غلاف WebView.
@@ -26,7 +26,7 @@
 - [x] التحقق من نوع الحساب (persönlich / Organisation) وهل يُشترط عدد مختبرين ومدة قبل الإنتاج.
 - [x] إنشاء التطبيق (إن لم يوجد) وتفعيل Play App Signing.
 - [ ] App-Inhalte: Datenschutzerklärung (`https://tankgo.nashwanadil.com/privacy.html`)، Datensicherheit، Anzeigen، Zielgruppe، Einstufung des Inhalts، App-Zugriff (الإجابات المقترحة في `store/listing.md`، راجعها قبل اعتمادها).
-- [ ] Store-Eintrag: النصوص من `store/listing.md`، الأيقونة والـFeature graphic من `store/graphics`، واللقطات من `store/screenshots` (تأكد أنها تطابق الواجهة الحالية).
+- [ ] Store-Eintrag: النصوص من `store/listing.md`، الأيقونة والـFeature graphic من `store/graphics`، واللقطات من `store/screenshots` (02 و03 حُدّثتا للإصدار 6؛ **01_stations قديمة** وتذكر فرنسا وإسبانيا فقط، تُعاد بعد قرار إسبانيا).
 - [x] Testen → Interner Test: رفع AAB (الإصدار 4).
 - [x] إضافة حساب نشوان مختبرًا في Interner Test (لاختبار الشراء قبل الإنتاج).
 

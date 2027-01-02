@@ -221,7 +221,7 @@ class _HomePageState extends State<HomePage> {
             }
             final hasStations = _stationCountries?.contains(cc) ?? false;
             return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+              padding: padNav(context, const EdgeInsets.fromLTRB(16, 0, 16, 32)),
               children: [
                 if (snap.data!.offline)
                   Card(
@@ -369,10 +369,20 @@ class _HomePageState extends State<HomePage> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('${tx(c, 'estNow')}: ', style: const TextStyle(color: cream, fontSize: 16, fontWeight: FontWeight.w600)),
-                  Text(
-                    '\u2066${moneyRaw(est, e.currency, lang)} ${unitLabel(e)}\u2069',
-                    style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900),
+                  Flexible(
+                    child: Column(
+                      children: [
+                        Text(
+                          '${tx(c, 'estNow')} · ${countryByCode(cc)!.name}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: cream, fontSize: 14, fontWeight: FontWeight.w600),
+                        ),
+                        Text(
+                          '\u2066${moneyRaw(est, e.currency, lang)} ${unitLabel(e)}\u2069',
+                          style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(width: 8),
                   const Icon(Icons.info_outline, color: gold, size: 22),
@@ -431,6 +441,23 @@ class _HomePageState extends State<HomePage> {
       ),
       child: Column(
         children: [
+          Row(
+            key: const ValueKey('heroCountry'),
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(countryByCode(cc)!.flag, style: const TextStyle(fontSize: 24)),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  countryByCode(cc)!.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
           Builder(
             builder: (bc) => InkWell(
               borderRadius: BorderRadius.circular(rElement),
@@ -519,6 +546,11 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           if (e.unit == 'gal') Text('≈ ${fmtMoney(e.perLitre(v), e.currency, lang)} /L', style: const TextStyle(color: cream)),
+          Text(
+            '${tr(c, e.frequency == 'daily' ? 'daily' : 'weekly')} · ${fmtDate(date, lang)}',
+            style: const TextStyle(color: cream, fontSize: 13),
+            textAlign: TextAlign.center,
+          ),
           if (shown == null) _estimate(c, cc, e, lang),
           if (chg != null) Padding(padding: const EdgeInsets.only(top: 4), child: chg),
           const SizedBox(height: 10),
@@ -562,7 +594,7 @@ class _HomePageState extends State<HomePage> {
             ),
           const SizedBox(height: 10),
           Text(
-            '${tr(c, e.frequency == 'daily' ? 'daily' : 'weekly')} · ${e.source}',
+            e.source,
             style: const TextStyle(color: cream, fontSize: 12),
             textAlign: TextAlign.center,
           ),
@@ -784,6 +816,7 @@ class _HomePageState extends State<HomePage> {
                   final vals = pts.map((p) => ser.unit == 'gal' ? p.$2 : p.$2).toList();
                   final lo = vals.reduce((a, b) => a < b ? a : b), hi = vals.reduce((a, b) => a > b ? a : b);
                   final pad = ((hi - lo) * 0.15).clamp(0.01, 10.0);
+                  final step = niceStep(hi - lo + 2 * pad);
                   final col = fuelColor(c, _fuel);
                   // The tooltip follows the finger; after release it stays on the picked day (the pin).
                   final pinIdx = _pin == null ? -1 : pts.indexWhere((p) => p.$1 == _pin!.$1);
@@ -839,7 +872,7 @@ class _HomePageState extends State<HomePage> {
                             LineChartData(
                               minY: lo - pad,
                               maxY: hi + pad,
-                              gridData: const FlGridData(drawVerticalLine: false),
+                              gridData: FlGridData(drawVerticalLine: false, horizontalInterval: step),
                               borderData: FlBorderData(show: false),
                               titlesData: FlTitlesData(
                                 topTitles: const AxisTitles(),
@@ -848,7 +881,9 @@ class _HomePageState extends State<HomePage> {
                                   sideTitles: SideTitles(
                                     showTitles: true,
                                     reservedSize: 44,
-                                    interval: (hi - lo + 2 * pad) / 4,
+                                    interval: step,
+                                    minIncluded: false,
+                                    maxIncluded: false,
                                     getTitlesWidget: (v, m) => Text(fmtNum(v, lang, 2), style: const TextStyle(fontSize: 10)),
                                   ),
                                 ),

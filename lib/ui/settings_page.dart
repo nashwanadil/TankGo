@@ -6,6 +6,7 @@ import '../strings.dart';
 import 'country_sheet.dart';
 import 'home.dart' show fuelName, fuelOrder;
 import 'brand.dart';
+import 'fmt.dart';
 import 'lang_flag.dart';
 import 'legal_links.dart';
 
@@ -22,7 +23,7 @@ class SettingsPage extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(title: Text(tr(context, 'settings'))),
           body: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: padNav(context, const EdgeInsets.all(16)),
             children: [
               Text(tx(context, 'defFuel'), style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 4),

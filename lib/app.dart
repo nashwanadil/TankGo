@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations, GlobalCupertinoLocalizations;
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 
 import 'dart:ui' show PlatformDispatcher;
@@ -74,6 +75,8 @@ ThemeData _themeData(ColorScheme scheme, bool dark) {
     useMaterial3: true,
     scaffoldBackgroundColor: scheme.surface,
     appBarTheme: AppBarTheme(
+      // Set explicitly: a transparent app bar counts as dark and would get white icons on a light page.
+      systemOverlayStyle: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: Colors.transparent),
       iconTheme: IconThemeData(color: dark ? gold : brand),
       actionsIconTheme: IconThemeData(color: dark ? gold : brand),
     ),

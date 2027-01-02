@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../premium.dart';
 import '../strings.dart';
 import 'brand.dart';
+import 'fmt.dart';
 import 'legal_links.dart';
 
 Future<void> showPaywall(BuildContext context, Premium premium) {
@@ -29,7 +30,7 @@ class _Paywall extends StatelessWidget {
             border: const Border(top: BorderSide(color: gold, width: 2)),
           ),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+            padding: padNav(context, const EdgeInsets.fromLTRB(20, 10, 20, 24)),
             child: DefaultTextStyle.merge(
               style: const TextStyle(color: cream),
               child: Column(

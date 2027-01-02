@@ -34,7 +34,7 @@ class _CalcPageState extends State<CalcPage> {
     return Scaffold(
       appBar: AppBar(title: Text(tr(context, 'calc'))),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: padNav(context, const EdgeInsets.all(16)),
         children: [
           NumberRow(icon: Icons.route_outlined, label: tr(context, 'distance'), controller: _km, onChanged: (_) => setState(() {})),
           NumberRow(icon: Icons.water_drop_outlined, label: tr(context, 'consumption'), controller: _cons, onChanged: (_) => setState(() {})),
